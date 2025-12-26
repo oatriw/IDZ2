@@ -10,7 +10,6 @@
   const fillExampleBtn = $("fillExample");
   const resetBtn = $("reset");
 
-  // today for <input type="date">
   function todayISO() {
     const d = new Date();
     const yyyy = d.getFullYear();
@@ -19,10 +18,9 @@
     return `${yyyy}-${mm}-${dd}`;
   }
 
-  // Parse YYYY-MM-DD as LOCAL date (no timezone shift)
   function parseLocalDate(iso) {
     const [y, m, d] = iso.split("-").map(Number);
-    return new Date(y, m - 1, d, 12, 0, 0, 0); // noon to avoid DST edge
+    return new Date(y, m - 1, d, 12, 0, 0, 0);
   }
 
   function formatISO(d) {
@@ -33,53 +31,40 @@
   }
 
   function lastDayOfMonth(year, monthIndex) {
-    // monthIndex: 0..11
     return new Date(year, monthIndex + 1, 0).getDate();
   }
 
-  // Get billing date for a given month/year with either fixed day or last day.
   function billingDateFor(year, monthIndex, mode, day) {
     const last = lastDayOfMonth(year, monthIndex);
     const actualDay = mode === "last" ? last : Math.min(Math.max(1, day), last);
     return new Date(year, monthIndex, actualDay, 12, 0, 0, 0);
   }
 
-  // Next billing date at or after current date:
   function nextBillingDate(current, mode, day) {
     const y = current.getFullYear();
     const m = current.getMonth();
 
     const thisMonthBill = billingDateFor(y, m, mode, day);
 
-    // If current date is after billing date -> next month
     if (current > thisMonthBill) {
       const ny = m === 11 ? y + 1 : y;
       const nm = (m + 1) % 12;
       return billingDateFor(ny, nm, mode, day);
     }
-    // else: billing date is today or later this month
     return thisMonthBill;
   }
 
-  /**
-   * Main calculation:
-   * Simulate monthly charge on each billing date.
-   * If before a billing date balance < tariff -> need to top up by that billing date.
-   * Otherwise subtract tariff and go to next billing date.
-   */
   function calculateDeadline(balance, currentDate, tariff, mode, day) {
     if (tariff <= 0) {
       return { error: "Тариф має бути більшим за 0." };
     }
 
-    // prevent infinite loop: limit to, say, 10 years (120 months)
     let monthsLimit = 120;
 
     let billDate = nextBillingDate(currentDate, mode, day);
     let b = balance;
 
     while (monthsLimit-- > 0) {
-      // Need money BEFORE this billing date charge happens
       if (b < tariff) {
         return {
           deadline: billDate,
@@ -87,10 +72,8 @@
           shortage: tariff - b
         };
       }
-      // Pay tariff
       b = b - tariff;
 
-      // Move to next month billing date
       const y = billDate.getFullYear();
       const m = billDate.getMonth();
       const ny = m === 11 ? y + 1 : y;
@@ -115,12 +98,9 @@
     resultEl.innerHTML = "";
   }
 
-  // Defaults
   dateEl.value = todayISO();
-  // default billing: last day
   document.querySelector('input[name="billingMode"][value="last"]').checked = true;
 
-  // If user chooses "last", disable day input
   function syncDayInput() {
     const mode = billingMode();
     billingDayEl.disabled = mode === "last";
@@ -162,8 +142,6 @@
     const deadlineISO = formatISO(res.deadline);
     const shortage = res.shortage;
 
-    // Мінімальна сума поповнення за умовою — МІСЯЧНИЙ ТАРИФ.
-    // Але для інформативності показуємо ще "не вистачає".
     showResult(`
       <div><b>До якої дати поповнити:</b> <code>${deadlineISO}</code></div>
       <div style="margin-top:8px;">
