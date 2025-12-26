@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Розклад платежів</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <main class="card">
+    <h1>Розклад платежів</h1>
+
+    <p class="muted">
+      Вкажи баланс, тариф і день списання — застосунок порахує дату, до якої потрібно поповнити рахунок.
+    </p>
+
+    <form id="form" class="grid">
+
+      <label>
+        Поточна сума на рахунку (грн)
+        <input id="balance" type="number" placeholder="Напр. 655" />
+      </label>
+
+      <label>
+        Поточна дата
+        <input id="currentDate" type="date" />
+        <small class="muted">За замовчуванням — сьогодні</small>
+      </label>
+
+      <label>
+        Місячний тариф (грн)
+        <input id="tariff" type="number" placeholder="Напр. 300" />
+      </label>
+
+      <fieldset class="fieldset">
+        <legend>Дата списання тарифу</legend>
+
+        <label class="radio">
+          <input type="radio" name="billingMode" value="day" checked />
+          День місяця
+          <input id="billingDay" type="number" min="1" max="31" value="1" />
+        </label>
+
+        <label class="radio">
+          <input type="radio" name="billingMode" value="last" />
+          Останній день місяця
+        </label>
+
+        <small class="muted">
+          Якщо вибрано «День місяця», а в місяці менше днів (наприклад 31 у лютому) —
+          буде взято останній день цього місяця.
+        </small>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit">Розрахувати</button>
+        <button type="button" id="fillExample" class="secondary">Приклад</button>
+        <button type="button" id="reset" class="secondary">Очистити</button>
+      </div>
+
+    </form>
+
+    <section id="result" class="result hidden"></section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
